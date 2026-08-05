@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mirrors the ledger palette in assets/index.html -->
+    <color name="ink">#FF1F2B18</color>
+    <color name="paper">#FFEAEEE1</color>
+    <color name="brass">#FFA9803D</color>
+</resources>

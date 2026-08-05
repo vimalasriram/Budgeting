@@ -1,0 +1,1077 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="color-scheme" content="light">
+<title>Ledger — Monthly Budget</title>
+<style>
+/* Fonts are bundled in assets/fonts/ rather than fetched from Google Fonts:
+   the app holds no INTERNET permission and must render identically offline.
+   Inter is the variable file (wght 100-900); the others are static weights. */
+@font-face{
+  font-family:'Special Elite';
+  font-style:normal; font-weight:400; font-display:block;
+  src:url('fonts/SpecialElite-400.woff2') format('woff2');
+}
+@font-face{
+  font-family:'Inter';
+  font-style:normal; font-weight:100 900; font-display:block;
+  src:url('fonts/Inter-Variable.woff2') format('woff2');
+}
+@font-face{
+  font-family:'IBM Plex Mono';
+  font-style:normal; font-weight:500; font-display:block;
+  src:url('fonts/IBMPlexMono-500.woff2') format('woff2');
+}
+@font-face{
+  font-family:'IBM Plex Mono';
+  font-style:normal; font-weight:600; font-display:block;
+  src:url('fonts/IBMPlexMono-600.woff2') format('woff2');
+}
+
+:root{
+  --paper: #EAEEE1;
+  --paper-card: #F4F7EE;
+  --rule: #B9CBB0;
+  --rule-strong: #8FA886;
+  --ink: #1F2B18;
+  --ink-soft: #4B5A3D;
+  --brass: #A9803D;
+  --brass-dark: #7C5C28;
+  --red: #A13327;
+  --red-bg: #F3E1DE;
+  --green: #2F6B3A;
+  --green-bg: #E4EEDF;
+}
+
+*{box-sizing:border-box;}
+
+/* Host page chrome: the artifact version inherited these from the page it was
+   embedded in, so they have to be stated explicitly in a standalone document. */
+html,body{
+  margin:0;
+  padding:0;
+  background:var(--paper);
+  -webkit-text-size-adjust:100%;
+  -webkit-tap-highlight-color:rgba(169,128,61,0.18);
+  overscroll-behavior-y:contain;
+}
+
+.bt-root{
+  font-family:'Inter',sans-serif;
+  color:var(--ink);
+  background:
+    repeating-linear-gradient(var(--paper) 0px, var(--paper) 27px, var(--rule) 28px),
+    var(--paper);
+  min-height:100vh;
+  padding:0 0 40px 0;
+  max-width:760px;
+  margin:0 auto;
+}
+
+.bt-header{
+  background:var(--ink);
+  color:var(--paper);
+  padding:22px 28px 20px;
+  border-radius:2px 2px 0 0;
+  position:relative;
+  overflow:hidden;
+}
+.bt-header::after{
+  content:"";
+  position:absolute; left:0; right:0; bottom:0; height:4px;
+  background:linear-gradient(90deg, var(--brass), var(--brass-dark), var(--brass));
+}
+.bt-title{
+  font-family:'Special Elite',monospace;
+  font-size:22px;
+  letter-spacing:0.5px;
+  margin:0 0 14px 0;
+}
+.bt-plate{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.bt-plate-item{
+  background:rgba(244,247,238,0.06);
+  border:1px solid rgba(169,128,61,0.5);
+  border-radius:3px;
+  padding:8px 14px;
+  flex:1;
+  min-width:140px;
+}
+.bt-plate-label{
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:1.2px;
+  color:var(--brass);
+  margin:0 0 3px 0;
+}
+.bt-plate-value{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:18px;
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+}
+.bt-plate-value.over{color:#D9877D;}
+.bt-plate-value.under{color:#9BC79A;}
+
+.bt-tabs{
+  display:flex;
+  padding:0 12px;
+  gap:4px;
+  margin-top:2px;
+}
+.bt-tab{
+  font-family:'Special Elite',monospace;
+  font-size:12.5px;
+  letter-spacing:0.3px;
+  background:#DCE4D2;
+  color:var(--ink-soft);
+  border:1px solid var(--rule-strong);
+  border-bottom:none;
+  padding:9px 14px 8px;
+  cursor:pointer;
+  clip-path:polygon(8% 0, 92% 0, 100% 100%, 0% 100%);
+  margin-bottom:-1px;
+  transition:transform .15s ease, background .15s ease;
+  transform:translateY(4px);
+}
+.bt-tab:hover{ background:#E5ECDC; }
+.bt-tab.active{
+  background:var(--paper-card);
+  color:var(--ink);
+  transform:translateY(0);
+  font-weight:600;
+  position:relative;
+  z-index:2;
+}
+
+.bt-panel{
+  background:var(--paper-card);
+  border:1px solid var(--rule-strong);
+  border-radius:0 0 3px 3px;
+  padding:22px 24px 26px;
+  position:relative;
+  z-index:1;
+}
+
+.bt-section-title{
+  font-family:'Special Elite',monospace;
+  font-size:15px;
+  color:var(--ink);
+  margin:0 0 4px 0;
+}
+.bt-section-sub{
+  font-size:12.5px;
+  color:var(--ink-soft);
+  margin:0 0 16px 0;
+}
+
+.bt-row{
+  display:flex;
+  gap:10px;
+  align-items:flex-end;
+  margin-bottom:10px;
+  flex-wrap:wrap;
+}
+.bt-field{ display:flex; flex-direction:column; gap:4px; flex:1; min-width:110px; }
+.bt-field label{ font-size:11px; text-transform:uppercase; letter-spacing:0.8px; color:var(--ink-soft); }
+.bt-field input, .bt-field select, .bt-field textarea{
+  font-family:'Inter',sans-serif;
+  font-size:14px;
+  padding:8px 10px;
+  border:1px solid var(--rule-strong);
+  border-radius:3px;
+  background:#fff;
+  color:var(--ink);
+}
+.bt-field input:focus, .bt-field select:focus, .bt-field textarea:focus{
+  outline:2px solid var(--brass);
+  outline-offset:1px;
+}
+.bt-amount-input{ font-family:'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums; }
+
+.bt-btn{
+  font-family:'Inter',sans-serif;
+  font-weight:600;
+  font-size:13px;
+  padding:9px 16px;
+  background:var(--ink);
+  color:var(--paper);
+  border:none;
+  border-radius:3px;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.bt-btn:hover{ background:#33422A; }
+.bt-btn.brass{ background:var(--brass); color:#2A1E0A; }
+.bt-btn.brass:hover{ background:var(--brass-dark); color:#fff; }
+.bt-btn.ghost{
+  background:transparent; color:var(--ink); border:1px solid var(--rule-strong);
+}
+.bt-btn.ghost:hover{ background:#E2E9D8; }
+.bt-btn.danger{ background:transparent; color:var(--red); border:1px solid var(--red); font-weight:600; padding:5px 10px; font-size:12px;}
+.bt-btn.danger:hover{ background:var(--red-bg); }
+.bt-btn.small{ padding:5px 10px; font-size:12px; }
+
+.bt-cat-row{
+  display:grid;
+  grid-template-columns:1fr 130px 34px;
+  gap:8px;
+  margin-bottom:8px;
+  align-items:center;
+}
+.bt-remove{
+  background:none;border:none;color:var(--red);cursor:pointer;font-size:16px;line-height:1;
+  width:28px;height:28px;
+}
+.bt-remove:hover{ background:var(--red-bg); border-radius:3px; }
+
+.bt-divider{
+  border:none;
+  border-top:1px dashed var(--rule-strong);
+  margin:18px 0;
+}
+
+.bt-budget-table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:8px;
+}
+.bt-budget-table th{
+  text-align:left;
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:0.7px;
+  color:var(--ink-soft);
+  border-bottom:1px solid var(--rule-strong);
+  padding:6px 8px;
+}
+.bt-budget-table td{
+  padding:7px 8px;
+  border-bottom:1px solid var(--rule);
+  font-size:13.5px;
+}
+.bt-budget-table td.num, .bt-budget-table th.num{
+  text-align:right;
+  font-family:'IBM Plex Mono',monospace;
+  font-variant-numeric:tabular-nums;
+}
+.bt-budget-table tr.total-row td{
+  font-weight:700;
+  border-top:2px solid var(--ink);
+  border-bottom:none;
+  color:var(--brass-dark);
+}
+
+.bt-expense-list{ list-style:none; padding:0; margin:14px 0 0; }
+.bt-expense-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:9px 4px;
+  border-bottom:1px solid var(--rule);
+  font-size:13.5px;
+  gap:10px;
+}
+.bt-expense-main{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+.bt-expense-cat{ font-weight:600; }
+.bt-expense-note{ color:var(--ink-soft); font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:280px;}
+.bt-expense-date{ font-size:11px; color:var(--ink-soft); font-family:'IBM Plex Mono',monospace; }
+.bt-expense-amt{
+  font-family:'IBM Plex Mono',monospace;
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.bt-expense-actions{ display:flex; gap:6px; }
+.bt-expense-actions button{
+  background:none; border:none; cursor:pointer; font-size:12px; color:var(--ink-soft); text-decoration:underline;
+  padding:2px 4px;
+}
+.bt-expense-actions button:hover{ color:var(--ink); }
+
+.bt-empty{
+  text-align:center;
+  padding:30px 10px;
+  color:var(--ink-soft);
+  font-size:13.5px;
+  font-style:italic;
+}
+
+.bt-edit-form{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  background:#fff;
+  border:1px solid var(--brass);
+  border-radius:4px;
+  padding:12px;
+  margin:6px 0 10px;
+}
+.bt-edit-form .bt-field{ min-width:unset; }
+.bt-edit-form-actions{ grid-column:1/-1; display:flex; gap:8px; justify-content:flex-end; margin-top:4px; }
+
+.bt-month-select{ margin-bottom:14px; }
+
+.bt-chart-wrap{ overflow-x:auto; }
+
+.bt-legend{ display:flex; gap:14px; flex-wrap:wrap; margin-top:10px; font-size:12px; color:var(--ink-soft); }
+.bt-legend-dot{ display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:5px; vertical-align:middle; }
+
+.bt-insight-actions{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+
+.bt-result-card{
+  background:#fff;
+  border:1px solid var(--rule-strong);
+  border-radius:4px;
+  padding:16px;
+  margin-bottom:12px;
+}
+.bt-result-title{ font-family:'Special Elite',monospace; font-size:13.5px; margin:0 0 10px; }
+
+.bt-dev-row{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:6px 0; border-bottom:1px solid var(--rule); font-size:13px;
+}
+.bt-dev-row:last-child{ border-bottom:none; }
+.bt-dev-status{
+  font-size:11px; font-weight:700; padding:2px 8px; border-radius:10px; text-transform:uppercase; letter-spacing:0.4px;
+}
+.bt-dev-status.over{ background:var(--red-bg); color:var(--red); }
+.bt-dev-status.ok{ background:var(--green-bg); color:var(--green); }
+
+.bt-tip{
+  display:flex; gap:10px; padding:9px 0; border-bottom:1px solid var(--rule); font-size:13.5px; align-items:flex-start;
+}
+.bt-tip:last-child{ border-bottom:none; }
+.bt-tip-icon{ font-family:'Special Elite',monospace; color:var(--brass-dark); }
+
+.bt-toast{
+  position:fixed; bottom:20px; left:50%; transform:translateX(-50%);
+  background:var(--ink); color:var(--paper); padding:10px 18px; border-radius:20px;
+  font-size:13px; box-shadow:0 4px 14px rgba(0,0,0,0.25); z-index:50;
+  opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease;
+}
+.bt-toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+@media (max-width:480px){
+  .bt-header{ padding:18px 16px; }
+  .bt-panel{ padding:16px; }
+  .bt-cat-row{ grid-template-columns:1fr 90px 30px; }
+  .bt-edit-form{ grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="bt-root" id="bt-root">
+  <div class="bt-header">
+    <p class="bt-title">📒 Ledger — Monthly Budget</p>
+    <div class="bt-plate" id="bt-plate">
+      <div class="bt-plate-item">
+        <p class="bt-plate-label">Total Budget</p>
+        <p class="bt-plate-value" id="plate-budget">—</p>
+      </div>
+      <div class="bt-plate-item">
+        <p class="bt-plate-label">Spent (this month)</p>
+        <p class="bt-plate-value" id="plate-spent">—</p>
+      </div>
+      <div class="bt-plate-item">
+        <p class="bt-plate-label">Remaining</p>
+        <p class="bt-plate-value" id="plate-remaining">—</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="bt-storage-banner" style="display:none; font-family:'IBM Plex Mono',monospace; font-size:11.5px; padding:7px 16px; text-align:center;"></div>
+
+  <div class="bt-tabs">
+    <button class="bt-tab active" data-tab="budget">Budget</button>
+    <button class="bt-tab" data-tab="add">Add Expense</button>
+    <button class="bt-tab" data-tab="all">All Entries</button>
+    <button class="bt-tab" data-tab="chart">Chart</button>
+    <button class="bt-tab" data-tab="insights">Insights</button>
+  </div>
+
+  <div class="bt-panel" id="bt-panel">
+    Loading your ledger…
+  </div>
+</div>
+
+<div class="bt-toast" id="bt-toast"></div>
+
+<script>
+/*
+ * window.storage shim.
+ *
+ * The ledger below was written against the Claude artifact host, which provided
+ * an async window.storage. This block re-creates that exact contract on top of
+ * the Android bridge (LedgerBridge, injected as AndroidLedgerStore) so the
+ * ledger code needs no changes.
+ *
+ * Contract expected by the ledger:
+ *   await storage.get(key)        -> {value: "<string>"} | null
+ *   await storage.set(key, value) -> truthy on success
+ *   both reject on a real failure.
+ *
+ * When AndroidLedgerStore is absent the shim falls back to localStorage, which
+ * is what makes assets/index.html openable in a desktop browser for UI work.
+ */
+(function(){
+  var native = window.AndroidLedgerStore;
+
+  function unwrap(raw){
+    var res;
+    try { res = JSON.parse(raw); }
+    catch(err){ throw new Error('Storage returned malformed data'); }
+    if(!res || res.ok !== true) throw new Error((res && res.error) || 'Storage failure');
+    return res;
+  }
+
+  if(native){
+    window.storage = {
+      backend: 'android',
+      get: function(key){
+        return new Promise(function(resolve){
+          var res = unwrap(native.get(String(key)));
+          resolve(res.value == null ? null : { value: res.value });
+        });
+      },
+      set: function(key, value){
+        return new Promise(function(resolve){
+          unwrap(native.set(String(key), String(value)));
+          resolve(true);
+        });
+      }
+    };
+  } else {
+    window.storage = {
+      backend: 'localStorage',
+      get: function(key){
+        return new Promise(function(resolve){
+          var v = window.localStorage.getItem('ledger:' + key);
+          resolve(v === null ? null : { value: v });
+        });
+      },
+      set: function(key, value){
+        return new Promise(function(resolve){
+          window.localStorage.setItem('ledger:' + key, String(value));
+          resolve(true);
+        });
+      }
+    };
+  }
+})();
+</script>
+
+<script>
+(function(){
+  const root = document.getElementById('bt-root');
+  const panel = document.getElementById('bt-panel');
+  const toastEl = document.getElementById('bt-toast');
+
+  let budget = { categories: {}, total: 0 };
+  let expenses = [];
+  let activeTab = 'budget';
+  let editingId = null;
+  let selectedMonth = null; // YYYY-MM
+  let insightsResult = null; // { type: 'deviation'|'tips', data }
+  let ready = false;
+
+  const DEFAULT_CATEGORIES = ['Rent','Food','Transport','Utilities','Entertainment'];
+
+  const TIP_LIBRARY = {
+    rent: ["Consider whether a roommate or a smaller unit could lower fixed housing cost.", "Ask your landlord about renewal discounts before your lease auto-renews."],
+    food: ["Plan meals for the week and shop with a list to cut impulse buys.", "Batch-cook on weekends — it usually costs less per meal than eating out.", "Try a no-spend grocery week using what's already in your pantry."],
+    transport: ["Bundle errands into one trip to save on fuel.", "Compare a transit pass against per-ride costs for your usual commute.", "Carpooling a couple of days a week adds up fast over a month."],
+    utilities: ["Unplug idle electronics — standby power quietly adds to the bill.", "Small changes like shorter showers or LED bulbs compound monthly."],
+    entertainment: ["Rotate which streaming service you keep active instead of paying for all of them.", "Look for free local events as a swap-in for a paid outing this month."],
+    shopping: ["Try a 48-hour rule before non-essential purchases to curb impulse buys.", "Unsubscribe from retailer emails — fewer sale pings, fewer impulse buys."],
+    other: ["Review this category's line items — 'other' often hides a few recurring subscriptions worth cancelling."]
+  };
+  const GENERIC_TIPS = [
+    "Set a weekly check-in with yourself to compare spending against budget before the month gets away from you.",
+    "Move next month's budgeted amount into a separate account at the start of the month, so overspending is visible sooner.",
+    "Round up every expense to the nearest $5 when logging it — it builds in a small buffer automatically."
+  ];
+
+  function showToast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    setTimeout(()=> toastEl.classList.remove('show'), 2200);
+  }
+
+  function setStorageBanner(kind, msg){
+    const el = document.getElementById('bt-storage-banner');
+    el.style.display = 'block';
+    el.textContent = msg;
+    if(kind==='ok'){ el.style.background = 'var(--green-bg)'; el.style.color = 'var(--green)'; }
+    else if(kind==='error'){ el.style.background = 'var(--red-bg)'; el.style.color = 'var(--red)'; }
+    else { el.style.background = '#EDE9DD'; el.style.color = 'var(--ink-soft)'; }
+  }
+
+  function fmt(n){
+    const v = Number(n)||0;
+    return '$' + v.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+
+  // Local calendar date, not UTC. toISOString() would roll the date backwards
+  // for anyone east of UTC in the early hours, filing expenses under the wrong
+  // day — and, at a month boundary, the wrong month.
+  function todayISO(){
+    const d = new Date();
+    const local = new Date(d.getTime() - d.getTimezoneOffset()*60000);
+    return local.toISOString().slice(0,10);
+  }
+
+  function monthKey(dateStr){
+    return (dateStr||'').slice(0,7);
+  }
+
+  function monthLabel(key){
+    if(!key) return '';
+    const [y,m] = key.split('-');
+    const d = new Date(Number(y), Number(m)-1, 1);
+    return d.toLocaleString(undefined,{month:'long', year:'numeric'});
+  }
+
+  async function loadAll(){
+    let storageWorking = typeof window.storage !== 'undefined' && window.storage !== null;
+    let budgetFound = false, expensesFound = false, hardError = null;
+
+    if(storageWorking){
+      try{
+        const b = await window.storage.get('budget', false);
+        if(b && b.value){ budget = JSON.parse(b.value); budgetFound = true; }
+        else {
+          const cats = {};
+          DEFAULT_CATEGORIES.forEach(c => cats[c] = 0);
+          budget = { categories: cats, total: 0 };
+        }
+      }catch(e){
+        // key not found yet is expected on first-ever run; anything else, note it
+        const cats = {};
+        DEFAULT_CATEGORIES.forEach(c => cats[c] = 0);
+        budget = { categories: cats, total: 0 };
+        if(!/not found|no such key|404/i.test(String(e && e.message || e))) hardError = e;
+      }
+      try{
+        const ex = await window.storage.get('expenses', false);
+        if(ex && ex.value){ expenses = JSON.parse(ex.value); expensesFound = true; }
+        else { expenses = []; }
+      }catch(e){
+        expenses = [];
+        if(!/not found|no such key|404/i.test(String(e && e.message || e))) hardError = hardError || e;
+      }
+    } else {
+      const cats = {};
+      DEFAULT_CATEGORIES.forEach(c => cats[c] = 0);
+      budget = { categories: cats, total: 0 };
+      expenses = [];
+    }
+
+    if(!storageWorking){
+      setStorageBanner('error', '⚠ Local storage is unavailable — nothing will be saved. Try reinstalling the app.');
+    } else if(hardError){
+      setStorageBanner('error', '⚠ Storage error on load: ' + (hardError.message || String(hardError)) + ' — data shown may be incomplete.');
+    } else if(budgetFound || expensesFound){
+      setStorageBanner('ok', '✓ Loaded saved data — ' + expenses.length + ' expense(s) found.');
+      setTimeout(()=>{ const el=document.getElementById('bt-storage-banner'); if(el) el.style.display='none'; }, 4000);
+    } else {
+      setStorageBanner('neutral', 'No saved data found yet — this looks like a fresh start.');
+      setTimeout(()=>{ const el=document.getElementById('bt-storage-banner'); if(el) el.style.display='none'; }, 4000);
+    }
+
+    selectedMonth = todayISO().slice(0,7);
+    ready = true;
+    render();
+  }
+
+  async function saveBudget(){
+    if(typeof window.storage==='undefined' || window.storage===null){
+      setStorageBanner('error', '⚠ Not saved — local storage is unavailable.');
+      return false;
+    }
+    try{
+      const res = await window.storage.set('budget', JSON.stringify(budget), false);
+      if(!res){ setStorageBanner('error', '⚠ Budget did not save (empty response from storage). Try again.'); return false; }
+      return true;
+    }catch(e){ setStorageBanner('error', '⚠ Storage error saving budget: ' + (e.message||String(e))); return false; }
+  }
+
+  async function saveExpenses(){
+    if(typeof window.storage==='undefined' || window.storage===null){
+      setStorageBanner('error', '⚠ Not saved — local storage is unavailable.');
+      return false;
+    }
+    try{
+      const res = await window.storage.set('expenses', JSON.stringify(expenses), false);
+      if(!res){ setStorageBanner('error', '⚠ Expenses did not save (empty response from storage). Try again.'); return false; }
+      return true;
+    }catch(e){ setStorageBanner('error', '⚠ Storage error saving expenses: ' + (e.message||String(e))); return false; }
+  }
+
+  function currentMonthSpent(){
+    const mk = todayISO().slice(0,7);
+    return expenses.filter(e => monthKey(e.date)===mk).reduce((s,e)=>s+Number(e.amount||0),0);
+  }
+
+  function updatePlate(){
+    document.getElementById('plate-budget').textContent = fmt(budget.total);
+    const spent = currentMonthSpent();
+    document.getElementById('plate-spent').textContent = fmt(spent);
+    const remaining = Number(budget.total||0) - spent;
+    const remEl = document.getElementById('plate-remaining');
+    remEl.textContent = fmt(Math.abs(remaining)) + (remaining<0 ? ' over':'');
+    remEl.className = 'bt-plate-value ' + (remaining<0 ? 'over':'under');
+  }
+
+  function render(){
+    if(!ready) return;
+    updatePlate();
+    document.querySelectorAll('.bt-tab').forEach(t=>{
+      t.classList.toggle('active', t.dataset.tab===activeTab);
+    });
+    if(activeTab==='budget') renderBudgetTab();
+    else if(activeTab==='add') renderAddTab();
+    else if(activeTab==='all') renderAllTab();
+    else if(activeTab==='chart') renderChartTab();
+    else if(activeTab==='insights') renderInsightsTab();
+  }
+
+  function categoryOptions(selected){
+    const cats = Object.keys(budget.categories);
+    return cats.map(c => `<option value="${escapeHtml(c)}" ${c===selected?'selected':''}>${escapeHtml(c)}</option>`).join('') +
+      `<option value="__other__" ${selected==='__other__'?'selected':''}>Other / custom…</option>`;
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // ---------- BUDGET TAB ----------
+  function renderBudgetTab(){
+    const cats = Object.entries(budget.categories);
+    panel.innerHTML = `
+      <p class="bt-section-title">Set your monthly budget</p>
+      <p class="bt-section-sub">Enter an amount per category and an overall total. Saving shows your full current budget below.</p>
+      <div class="bt-row">
+        <div class="bt-field" style="max-width:220px;">
+          <label>Overall total budget</label>
+          <input type="number" step="0.01" min="0" id="total-input" class="bt-amount-input" value="${budget.total || ''}" placeholder="0.00">
+        </div>
+      </div>
+      <hr class="bt-divider">
+      <p class="bt-section-title" style="font-size:13px;">Categories</p>
+      <div id="cat-rows">
+        ${cats.map(([name,amt],i) => `
+          <div class="bt-cat-row" data-idx="${i}">
+            <input type="text" class="cat-name" value="${escapeHtml(name)}" placeholder="Category name">
+            <input type="number" step="0.01" min="0" class="cat-amt bt-amount-input" value="${amt||''}" placeholder="0.00">
+            <button class="bt-remove" title="Remove category" data-remove="${i}">✕</button>
+          </div>
+        `).join('')}
+      </div>
+      <button class="bt-btn ghost small" id="add-cat-btn" type="button">+ Add category</button>
+      <hr class="bt-divider">
+      <button class="bt-btn brass" id="save-budget-btn">Save budget</button>
+      <div id="budget-summary"></div>
+    `;
+
+    document.getElementById('add-cat-btn').onclick = () => {
+      const rows = document.getElementById('cat-rows');
+      const div = document.createElement('div');
+      div.className = 'bt-cat-row';
+      div.innerHTML = `
+        <input type="text" class="cat-name" placeholder="Category name">
+        <input type="number" step="0.01" min="0" class="cat-amt bt-amount-input" placeholder="0.00">
+        <button class="bt-remove" title="Remove category">✕</button>`;
+      rows.appendChild(div);
+      div.querySelector('.bt-remove').onclick = () => div.remove();
+    };
+
+    panel.querySelectorAll('[data-remove]').forEach(btn=>{
+      btn.onclick = () => btn.closest('.bt-cat-row').remove();
+    });
+
+    document.getElementById('save-budget-btn').onclick = async () => {
+      const rows = document.querySelectorAll('#cat-rows .bt-cat-row');
+      const newCats = {};
+      rows.forEach(r=>{
+        const name = r.querySelector('.cat-name').value.trim();
+        const amt = parseFloat(r.querySelector('.cat-amt').value)||0;
+        if(name) newCats[name] = amt;
+      });
+      const total = parseFloat(document.getElementById('total-input').value)||0;
+      budget = { categories: newCats, total };
+      const ok = await saveBudget();
+      if(ok) showToast('Budget saved');
+      updatePlate();
+      renderBudgetSummary();
+    };
+
+    renderBudgetSummary();
+  }
+
+  function renderBudgetSummary(){
+    const el = document.getElementById('budget-summary');
+    if(!el) return;
+    const cats = Object.entries(budget.categories);
+    if(cats.length===0 && !budget.total){
+      el.innerHTML = `<div class="bt-empty">No budget set yet — add a category above to get started.</div>`;
+      return;
+    }
+    const catTotal = cats.reduce((s,[,a])=>s+Number(a||0),0);
+    el.innerHTML = `
+      <p class="bt-section-title" style="font-size:13px; margin-top:18px;">Current budget</p>
+      <table class="bt-budget-table">
+        <thead><tr><th>Category</th><th class="num">Budgeted</th></tr></thead>
+        <tbody>
+          ${cats.map(([n,a])=>`<tr><td>${escapeHtml(n)}</td><td class="num">${fmt(a)}</td></tr>`).join('')}
+          <tr><td>Sum of categories</td><td class="num">${fmt(catTotal)}</td></tr>
+          <tr class="total-row"><td>Overall total budget</td><td class="num">${fmt(budget.total)}</td></tr>
+        </tbody>
+      </table>
+    `;
+  }
+
+  // ---------- ADD EXPENSE TAB ----------
+  function renderAddTab(){
+    const last10 = [...expenses].sort((a,b)=> (b.date+b.id).localeCompare(a.date+a.id)).slice(0,10);
+    panel.innerHTML = `
+      <p class="bt-section-title">Log a daily expense</p>
+      <p class="bt-section-sub">Date, category, amount, and an optional note.</p>
+      <div class="bt-row">
+        <div class="bt-field" style="max-width:160px;">
+          <label>Date</label>
+          <input type="date" id="exp-date" value="${todayISO()}">
+        </div>
+        <div class="bt-field" style="max-width:170px;">
+          <label>Category</label>
+          <select id="exp-cat">${categoryOptions()}</select>
+        </div>
+        <div class="bt-field" id="exp-cat-custom-wrap" style="max-width:160px; display:none;">
+          <label>Custom category</label>
+          <input type="text" id="exp-cat-custom" placeholder="e.g. Pet care">
+        </div>
+        <div class="bt-field" style="max-width:130px;">
+          <label>Amount</label>
+          <input type="number" step="0.01" min="0" id="exp-amt" class="bt-amount-input" placeholder="0.00">
+        </div>
+      </div>
+      <div class="bt-row">
+        <div class="bt-field">
+          <label>Note (optional)</label>
+          <input type="text" id="exp-note" placeholder="e.g. Groceries at Trader Joe's">
+        </div>
+      </div>
+      <button class="bt-btn brass" id="add-exp-btn">Add expense</button>
+      <hr class="bt-divider">
+      <p class="bt-section-title" style="font-size:13px;">Last 10 expenses</p>
+      <div id="last10-wrap">${renderExpenseListHtml(last10)}</div>
+    `;
+
+    document.getElementById('exp-cat').onchange = (e)=>{
+      document.getElementById('exp-cat-custom-wrap').style.display = e.target.value==='__other__' ? 'flex':'none';
+    };
+
+    document.getElementById('add-exp-btn').onclick = async () => {
+      const date = document.getElementById('exp-date').value || todayISO();
+      let cat = document.getElementById('exp-cat').value;
+      if(cat==='__other__'){
+        cat = document.getElementById('exp-cat-custom').value.trim() || 'Other';
+      }
+      const amt = parseFloat(document.getElementById('exp-amt').value);
+      const note = document.getElementById('exp-note').value.trim();
+      if(!amt || amt<=0){ showToast('Enter a valid amount'); return; }
+      const entry = { id: Date.now()+'-'+Math.random().toString(36).slice(2,7), date, category:cat, amount:amt, note };
+      expenses.push(entry);
+      const ok = await saveExpenses();
+      if(ok) showToast('Expense added and saved');
+      updatePlate();
+      renderAddTab();
+    };
+  }
+
+  function renderExpenseListHtml(list){
+    if(list.length===0) return `<div class="bt-empty">No expenses logged yet.</div>`;
+    return `<ul class="bt-expense-list">
+      ${list.map(e => `
+        <li class="bt-expense-item">
+          <div class="bt-expense-main">
+            <span class="bt-expense-cat">${escapeHtml(e.category)}</span>
+            ${e.note ? `<span class="bt-expense-note">${escapeHtml(e.note)}</span>` : ''}
+            <span class="bt-expense-date">${e.date}</span>
+          </div>
+          <span class="bt-expense-amt">${fmt(e.amount)}</span>
+        </li>
+      `).join('')}
+    </ul>`;
+  }
+
+  // ---------- ALL EXPENSES TAB (view & edit) ----------
+  function renderAllTab(){
+    const sorted = [...expenses].sort((a,b)=> (b.date+b.id).localeCompare(a.date+a.id));
+    panel.innerHTML = `
+      <p class="bt-section-title">All entries</p>
+      <p class="bt-section-sub">View, edit, or delete any logged expense.</p>
+      <div id="all-list"></div>
+    `;
+    const listEl = document.getElementById('all-list');
+    if(sorted.length===0){
+      listEl.innerHTML = `<div class="bt-empty">No expenses logged yet.</div>`;
+      return;
+    }
+    listEl.innerHTML = `<ul class="bt-expense-list">` + sorted.map(e => {
+      if(editingId===e.id){
+        return `<li>
+          <div class="bt-edit-form" data-edit-id="${e.id}">
+            <div class="bt-field"><label>Date</label><input type="date" class="edit-date" value="${e.date}"></div>
+            <div class="bt-field"><label>Category</label><select class="edit-cat">${categoryOptions(e.category)}</select></div>
+            <div class="bt-field"><label>Amount</label><input type="number" step="0.01" class="edit-amt bt-amount-input" value="${e.amount}"></div>
+            <div class="bt-field"><label>Note</label><input type="text" class="edit-note" value="${escapeHtml(e.note||'')}"></div>
+            <div class="bt-edit-form-actions">
+              <button class="bt-btn ghost small" data-cancel="${e.id}">Cancel</button>
+              <button class="bt-btn brass small" data-save="${e.id}">Save changes</button>
+            </div>
+          </div>
+        </li>`;
+      }
+      return `<li class="bt-expense-item">
+        <div class="bt-expense-main">
+          <span class="bt-expense-cat">${escapeHtml(e.category)}</span>
+          ${e.note ? `<span class="bt-expense-note">${escapeHtml(e.note)}</span>` : ''}
+          <span class="bt-expense-date">${e.date}</span>
+        </div>
+        <span class="bt-expense-amt">${fmt(e.amount)}</span>
+        <span class="bt-expense-actions">
+          <button data-edit="${e.id}">Edit</button>
+          <button data-del="${e.id}">Delete</button>
+        </span>
+      </li>`;
+    }).join('') + `</ul>`;
+
+    listEl.querySelectorAll('[data-edit]').forEach(b=>{
+      b.onclick = ()=>{ editingId = b.dataset.edit; renderAllTab(); };
+    });
+    listEl.querySelectorAll('[data-cancel]').forEach(b=>{
+      b.onclick = ()=>{ editingId = null; renderAllTab(); };
+    });
+    listEl.querySelectorAll('[data-del]').forEach(b=>{
+      b.onclick = async ()=>{
+        if(!confirm('Delete this expense?')) return;
+        expenses = expenses.filter(x=>x.id!==b.dataset.del);
+        const ok = await saveExpenses();
+        if(ok) showToast('Expense deleted');
+        updatePlate();
+        renderAllTab();
+      };
+    });
+    listEl.querySelectorAll('[data-save]').forEach(b=>{
+      b.onclick = async ()=>{
+        const id = b.dataset.save;
+        const form = listEl.querySelector(`.bt-edit-form[data-edit-id="${id}"]`);
+        let cat = form.querySelector('.edit-cat').value;
+        const idx = expenses.findIndex(x=>x.id===id);
+        if(idx===-1) return;
+        expenses[idx] = {
+          ...expenses[idx],
+          date: form.querySelector('.edit-date').value || expenses[idx].date,
+          category: cat,
+          amount: parseFloat(form.querySelector('.edit-amt').value) || expenses[idx].amount,
+          note: form.querySelector('.edit-note').value.trim()
+        };
+        editingId = null;
+        const ok = await saveExpenses();
+        if(ok) showToast('Expense updated');
+        updatePlate();
+        renderAllTab();
+      };
+    });
+  }
+
+  // ---------- CHART TAB ----------
+  function availableMonths(){
+    const set = new Set(expenses.map(e=>monthKey(e.date)));
+    set.add(todayISO().slice(0,7));
+    return Array.from(set).sort().reverse();
+  }
+
+  function renderChartTab(){
+    const months = availableMonths();
+    if(!months.includes(selectedMonth)) selectedMonth = months[0];
+    panel.innerHTML = `
+      <p class="bt-section-title">Monthly spending by category</p>
+      <p class="bt-section-sub">Bars show what you've spent; the notch marks what you budgeted for that category.</p>
+      <div class="bt-field bt-month-select" style="max-width:220px;">
+        <label>Month</label>
+        <select id="month-select">
+          ${months.map(m=>`<option value="${m}" ${m===selectedMonth?'selected':''}>${monthLabel(m)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="bt-chart-wrap" id="chart-wrap"></div>
+    `;
+    document.getElementById('month-select').onchange = (e)=>{ selectedMonth = e.target.value; renderChartTab(); };
+    drawChart(selectedMonth);
+  }
+
+  function drawChart(mk){
+    const wrap = document.getElementById('chart-wrap');
+    const inMonth = expenses.filter(e=>monthKey(e.date)===mk);
+    const spendByCat = {};
+    inMonth.forEach(e=>{ spendByCat[e.category] = (spendByCat[e.category]||0) + Number(e.amount||0); });
+
+    const allCats = Array.from(new Set([...Object.keys(budget.categories), ...Object.keys(spendByCat)]));
+    if(allCats.length===0){
+      wrap.innerHTML = `<div class="bt-empty">No categories or expenses yet for ${monthLabel(mk)}.</div>`;
+      return;
+    }
+    const data = allCats.map(c => ({ cat:c, spent: spendByCat[c]||0, budgeted: Number(budget.categories[c]||0) }));
+    const maxVal = Math.max(1, ...data.map(d=>Math.max(d.spent,d.budgeted)));
+
+    const barW = 46, gap = 30, chartH = 200, leftPad = 10, topPad = 16;
+    const chartW = data.length * (barW+gap) + leftPad;
+    const colorFor = (d) => d.budgeted>0 && d.spent>d.budgeted ? 'var(--red)' : 'var(--green)';
+
+    let svg = `<svg viewBox="0 0 ${chartW} ${chartH+60}" width="${chartW}" height="${chartH+60}" role="img" aria-label="Spending by category for ${monthLabel(mk)}">`;
+    svg += `<line x1="${leftPad}" y1="${topPad+chartH}" x2="${chartW}" y2="${topPad+chartH}" stroke="var(--rule-strong)" stroke-width="1"/>`;
+    data.forEach((d,i)=>{
+      const x = leftPad + i*(barW+gap) + gap/2;
+      const h = Math.round((d.spent/maxVal)*chartH);
+      const y = topPad + chartH - h;
+      const budgetY = topPad + chartH - Math.round((d.budgeted/maxVal)*chartH);
+      svg += `<rect x="${x}" y="${y}" width="${barW}" height="${h}" fill="${colorFor(d)}" rx="2"/>`;
+      if(d.budgeted>0){
+        svg += `<line x1="${x-4}" y1="${budgetY}" x2="${x+barW+4}" y2="${budgetY}" stroke="var(--brass-dark)" stroke-width="2" stroke-dasharray="4 3"/>`;
+      }
+      svg += `<text x="${x+barW/2}" y="${topPad+chartH+16}" font-size="10.5" fill="var(--ink-soft)" text-anchor="middle" font-family="Inter,sans-serif">${escapeHtml(d.cat.length>9? d.cat.slice(0,8)+'…': d.cat)}</text>`;
+      svg += `<text x="${x+barW/2}" y="${y-5}" font-size="10.5" fill="var(--ink)" text-anchor="middle" font-family="'IBM Plex Mono',monospace">${d.spent>0? fmt(d.spent):''}</text>`;
+    });
+    svg += `</svg>`;
+    wrap.innerHTML = svg + `
+      <div class="bt-legend">
+        <span><span class="bt-legend-dot" style="background:var(--green)"></span>Within budget</span>
+        <span><span class="bt-legend-dot" style="background:var(--red)"></span>Over budget</span>
+        <span><span class="bt-legend-dot" style="background:var(--brass-dark)"></span>— — budgeted amount</span>
+      </div>`;
+  }
+
+  // ---------- INSIGHTS TAB (on-request) ----------
+  function renderInsightsTab(){
+    panel.innerHTML = `
+      <p class="bt-section-title">Insights — on request</p>
+      <p class="bt-section-sub">Nothing here runs automatically. Ask for a check or tips whenever you want them.</p>
+      <div class="bt-insight-actions">
+        <button class="bt-btn brass" id="dev-btn">Check budget vs. actual</button>
+        <button class="bt-btn ghost" id="tips-btn">Get savings tips</button>
+      </div>
+      <div id="insight-result">${insightsResult ? renderInsightResult(insightsResult) : ''}</div>
+    `;
+    document.getElementById('dev-btn').onclick = ()=>{
+      insightsResult = { type:'deviation', data: computeDeviation() };
+      document.getElementById('insight-result').innerHTML = renderInsightResult(insightsResult);
+    };
+    document.getElementById('tips-btn').onclick = ()=>{
+      insightsResult = { type:'tips', data: computeTips() };
+      document.getElementById('insight-result').innerHTML = renderInsightResult(insightsResult);
+    };
+  }
+
+  function computeDeviation(){
+    const mk = todayISO().slice(0,7);
+    const inMonth = expenses.filter(e=>monthKey(e.date)===mk);
+    const spendByCat = {};
+    inMonth.forEach(e=>{ spendByCat[e.category] = (spendByCat[e.category]||0) + Number(e.amount||0); });
+    const allCats = Array.from(new Set([...Object.keys(budget.categories), ...Object.keys(spendByCat)]));
+    const rows = allCats.map(c=>{
+      const spent = spendByCat[c]||0;
+      const budgeted = Number(budget.categories[c]||0);
+      return { cat:c, spent, budgeted, diff: spent-budgeted, over: budgeted>0 ? spent>budgeted : spent>0 };
+    }).sort((a,b)=> b.diff - a.diff);
+    const totalSpent = inMonth.reduce((s,e)=>s+Number(e.amount||0),0);
+    return { rows, totalSpent, totalBudget: Number(budget.total||0), totalOver: totalSpent>Number(budget.total||0) };
+  }
+
+  function computeTips(){
+    const dev = computeDeviation();
+    const overCats = dev.rows.filter(r=>r.over && r.budgeted>0).sort((a,b)=>{
+      const pctA = a.diff/a.budgeted, pctB = b.diff/b.budgeted;
+      return pctB-pctA;
+    });
+    const tips = [];
+    overCats.slice(0,3).forEach(r=>{
+      const key = Object.keys(TIP_LIBRARY).find(k => r.cat.toLowerCase().includes(k));
+      const bank = key ? TIP_LIBRARY[key] : TIP_LIBRARY.other;
+      tips.push({ cat: r.cat, over: r.diff, text: bank[Math.floor(Math.random()*bank.length)] });
+    });
+    if(dev.totalOver){
+      tips.push({ cat: 'Overall', over: dev.totalSpent-dev.totalBudget, text: GENERIC_TIPS[Math.floor(Math.random()*GENERIC_TIPS.length)] });
+    }
+    return { tips, overCats, allOnTrack: overCats.length===0 && !dev.totalOver };
+  }
+
+  function renderInsightResult(res){
+    if(res.type==='deviation'){
+      const d = res.data;
+      return `
+        <div class="bt-result-card">
+          <p class="bt-result-title">Budget check — ${monthLabel(todayISO().slice(0,7))}</p>
+          <div class="bt-dev-row">
+            <span><strong>Overall</strong> — spent ${fmt(d.totalSpent)} of ${fmt(d.totalBudget)}</span>
+            <span class="bt-dev-status ${d.totalOver?'over':'ok'}">${d.totalOver? 'Over by '+fmt(d.totalSpent-d.totalBudget) : 'On track'}</span>
+          </div>
+          ${d.rows.length===0 ? '<p class="bt-section-sub">No categories or expenses to check yet.</p>' :
+            d.rows.map(r=>`
+            <div class="bt-dev-row">
+              <span>${escapeHtml(r.cat)} — spent ${fmt(r.spent)} of ${fmt(r.budgeted)}</span>
+              <span class="bt-dev-status ${r.over?'over':'ok'}">${r.over? 'Over by '+fmt(Math.abs(r.diff)) : 'OK'}</span>
+            </div>`).join('')
+          }
+        </div>`;
+    }
+    if(res.type==='tips'){
+      const t = res.data;
+      if(t.allOnTrack){
+        return `<div class="bt-result-card"><p class="bt-result-title">Savings tips</p><p class="bt-section-sub">Nothing's over budget this month — nice work. Check back once you've logged more expenses.</p></div>`;
+      }
+      return `<div class="bt-result-card">
+        <p class="bt-result-title">Savings tips — based on where you're overspending</p>
+        ${t.tips.map(tip=>`
+          <div class="bt-tip">
+            <span class="bt-tip-icon">✎</span>
+            <span><strong>${escapeHtml(tip.cat)}</strong> (over by ${fmt(Math.abs(tip.over))}) — ${escapeHtml(tip.text)}</span>
+          </div>
+        `).join('')}
+      </div>`;
+    }
+    return '';
+  }
+
+  // ---------- TAB SWITCHING ----------
+  document.querySelectorAll('.bt-tab').forEach(tab=>{
+    tab.addEventListener('click', ()=>{
+      activeTab = tab.dataset.tab;
+      render();
+    });
+  });
+
+  /*
+   * Android hardware/gesture back. MainActivity calls this and only leaves the
+   * app when it returns false, so back unwinds the in-page state first: an open
+   * edit form, then a non-default tab.
+   */
+  window.btHandleBack = function(){
+    if(editingId !== null){ editingId = null; render(); return true; }
+    if(activeTab !== 'budget'){ activeTab = 'budget'; render(); return true; }
+    return false;
+  };
+
+  loadAll();
+})();
+</script>
+</body>
+</html>

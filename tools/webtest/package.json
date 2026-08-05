@@ -1,0 +1,13 @@
+{
+  "name": "ledger-webtest",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Browser tests for the bundled ledger UI in app/src/main/assets.",
+  "scripts": {
+    "test": "node ui.test.mjs && node bridge.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.56.1"
+  }
+}

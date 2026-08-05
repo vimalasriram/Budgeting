@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and below (allowBackup / fullBackupContent).
+     The ledger lives in files/ledger/*.json, so backing up files/ is enough. -->
+<full-backup-content>
+    <include domain="file" path="ledger/" />
+</full-backup-content>

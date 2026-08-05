@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Ledger" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <!-- The launch window matches the ledger's paper so the first frame
+             does not flash white before the WebView paints. -->
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:colorAccent">@color/brass</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

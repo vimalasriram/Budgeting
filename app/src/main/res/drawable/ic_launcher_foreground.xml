@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive-icon foreground: a brass-bound ledger on ruled paper.
+     108dp viewport; artwork stays inside the 72dp safe zone (18..90). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Cover -->
+    <path
+        android:fillColor="#A9803D"
+        android:pathData="M28,26 L80,26 L80,82 L28,82 Z" />
+
+    <!-- Spine -->
+    <path
+        android:fillColor="#7C5C28"
+        android:pathData="M28,26 L37,26 L37,82 L28,82 Z" />
+
+    <!-- Page -->
+    <path
+        android:fillColor="#F4F7EE"
+        android:pathData="M41,31 L76,31 L76,77 L41,77 Z" />
+
+    <!-- Ruled lines -->
+    <path
+        android:fillColor="#8FA886"
+        android:pathData="M45,39 L72,39 L72,42 L45,42 Z" />
+    <path
+        android:fillColor="#8FA886"
+        android:pathData="M45,49 L72,49 L72,52 L45,52 Z" />
+    <path
+        android:fillColor="#8FA886"
+        android:pathData="M45,59 L72,59 L72,62 L45,62 Z" />
+
+    <!-- Bottom rule: the total line -->
+    <path
+        android:fillColor="#1F2B18"
+        android:pathData="M45,69 L62,69 L62,72 L45,72 Z" />
+</vector>
